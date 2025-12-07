@@ -1,0 +1,6 @@
+*.mp4
+*.avi
+.ultralytics-venv
+*.sw*
+*.zip
+*.pt
