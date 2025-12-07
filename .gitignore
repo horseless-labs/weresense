@@ -5,3 +5,7 @@
 *.sw*
 *.zip
 *.pt
+*.jpg
+*runs/
+*wandb
+Basketball-Players-17/Basketball-Players-17/
