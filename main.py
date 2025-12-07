@@ -14,10 +14,15 @@ project = rf.workspace("workspace-5ujvu").project("basketball-players-fy4c2-vfsu
 version = project.version(17)
 dataset = version.download("yolov8")
                 
+# 100 epochs to train the player detection model
+# 250 epochs to train the ball detection model
+# Tutorial mentions no changes to the code, not even using the player detector
+# as a basis to start the ball detection.
+# Too early to tell where he's going with this.
 model = YOLO('yolov8m')
 model.train(
     data="Basketball-Players-17/data.yaml",
-    epochs=100,
+    epochs=250,
     imgsz=640,
     batch=8,
     plots=True
