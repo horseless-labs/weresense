@@ -26,6 +26,7 @@ def draw_ellipse(frame, bbox, color, track_id=None):
     y2_rect = (y2 + rectangle_height//2) + 15
 
     if track_id is not None:
+        print("Got here")
         cv2.rectangle(
             frame,
             (int(x1_rect), int(y1_rect)),
