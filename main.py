@@ -6,7 +6,7 @@ from drawers import (
 
 def main():
     # Read video
-    video_frames = read_video("input_videos/video_1.mp4")
+    video_frames = read_video("input_videos/video_2.mp4")
 
     # Initialize Tracker
     player_tracker = PlayerTracker("models/player_detector.pt")

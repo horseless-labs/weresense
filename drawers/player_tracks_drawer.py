@@ -16,6 +16,6 @@ class PlayerTracksDrawer:
             for track_id, player in player_dict.items():
 
                 frame = draw_ellipse(frame, player['box'], (0,0,255), track_id)
-                output_video_frames.append(frame)
+            output_video_frames.append(frame)
 
         return output_video_frames
