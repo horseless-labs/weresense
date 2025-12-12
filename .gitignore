@@ -10,3 +10,5 @@
 *wandb
 Basketball-Players-17/Basketball-Players-17/
 *.pyc
+*/__pycache__/*
+*.pkl
