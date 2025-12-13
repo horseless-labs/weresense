@@ -6,6 +6,7 @@ from drawers import (
 )
 
 from team_assigner import TeamAssigner
+from ball_acquisition import BallAcquisitionDetector
 
 def main():
     # Read video
@@ -36,6 +37,11 @@ def main():
                                                                 player_tracks,
                                                                 read_from_stub=True,
                                                                 stub_path="stubs/player_assignment_stub.pkl")
+    # Ball acquisition
+    ball_acquisition_detector = BallAcquisitionDetector()
+    ball_acquisition = ball_acquisition_detector.detect_ball_possession(player_tracks, ball_tracks)
+
+    print(ball_acquisition)
 
     #Draw output
     # Initialize Drawers
