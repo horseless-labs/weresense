@@ -91,6 +91,8 @@ class BallTracker:
     # Will not work in some situations, e.g. the ball rapidly changing directions
     # Testing needed; until such time, this is judged as better than the ball going missing
     # for many frames at a time
+    # TODO: make the draw() function change the color of the triangle to indicate when this
+    #       interpolation is happening
     def interpolate_ball_positions(self, ball_positions):
         # Convert ball positions to pandas dataframe
         ball_positions = [x.get(1,{}).get('bbox',[]) for x in ball_positions]
