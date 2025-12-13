@@ -7,7 +7,7 @@ from drawers import (
 
 def main():
     # Read video
-    video_frames = read_video("input_videos/video_2.mp4")
+    video_frames = read_video("input_videos/video_1.mp4")
 
     # Initialize Tracker
     player_tracker = PlayerTracker("models/player_detector.pt")
@@ -25,6 +25,8 @@ def main():
 
     # Remvoe wrong ball detections
     ball_tracks = ball_tracker.remove_wrong_detections(ball_tracks)
+    # Interpolate ball tracks
+    ball_tracks = ball_tracker.interpolate_ball_positions(ball_tracks)
 
     #Draw output
     # Initialize Drawers

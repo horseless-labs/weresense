@@ -1,6 +1,7 @@
 from ultralytics import YOLO
 import supervision as sv
 import numpy as np
+import pandas as pd
 
 import sys
 sys.path.append("../")
@@ -80,9 +81,24 @@ class BallTracker:
             adjusted_max_distance = maxiumum_allowed_distance * frame_gap
 
             # calculate the distance between the last good bbox and the current position
-            if np.linalg.norm(np.array(last_good_bbox[:2]) - np.array(current_bbox)) > adjusted_max_distance:
+            if np.linalg.norm(np.array(last_good_bbox[:2]) - np.array(current_bbox[:2])) > adjusted_max_distance:
                 ball_positions[i] = {}
             else:
                 last_good_frame_index = i
 
+        return ball_positions
+    
+    # Will not work in some situations, e.g. the ball rapidly changing directions
+    # Testing needed; until such time, this is judged as better than the ball going missing
+    # for many frames at a time
+    def interpolate_ball_positions(self, ball_positions):
+        # Convert ball positions to pandas dataframe
+        ball_positions = [x.get(1,{}).get('bbox',[]) for x in ball_positions]
+        df_ball_positions = pd.DataFrame(ball_positions,columns=['x1','y1','x2','y2'])
+
+        # Interpolate missing values
+        df_ball_positions = df_ball_positions.interpolate()
+        df_ball_positions = df_ball_positions.bfill()
+
+        ball_positions = [{1: {"bbox":x}} for x in df_ball_positions.to_numpy().tolist()]
         return ball_positions
