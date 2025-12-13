@@ -4,6 +4,10 @@ import cv2
 from transformers import CLIPProcessor, CLIPModel
 # from transformers import AutoProcessor, AutoModelForZeroShotImageClassification
 
+import sys
+sys.path.append("../")
+from utils import read_stub, save_stub
+
 class TeamAssigner:
     def __init__(self,
                  team_1_class_name="white jersey",
@@ -51,3 +55,29 @@ class TeamAssigner:
         self.player_team_dict[player_id] = team_id
         
         return team_id
+    
+    def get_player_teams_across_frames(self, video_frames, player_tracks, read_from_stub=False, stub_path=None):
+        player_assignment = read_stub(read_from_stub, stub_path)
+        if player_assignment is not None:
+            if len(player_assignment) == len(video_frames):
+                return player_assignment
+        
+        self.load_model()
+
+        player_assignment = []
+
+        for frame_num, player_track in enumerate(player_tracks):
+            player_assignment.append({})
+
+            # Reset player assignment after 50 frames
+            # Helpful is the model accidentally mixes up players when they are close together
+            if frame_num%50 == 0:
+                self.player_team_dict = {}
+
+            for player_id, track in player_track.items():
+                team = self.get_player_team(video_frames[frame_num], track['bbox'], player_id)
+                player_assignment[frame_num][player_id] = team
+
+        save_stub(stub_path, player_assignment)
+
+        return player_assignment

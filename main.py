@@ -5,6 +5,8 @@ from drawers import (
     BallTracksDrawer
 )
 
+from team_assigner import TeamAssigner
+
 def main():
     # Read video
     video_frames = read_video("input_videos/video_1.mp4")
@@ -27,6 +29,14 @@ def main():
     ball_tracks = ball_tracker.remove_wrong_detections(ball_tracks)
     # Interpolate ball tracks
     ball_tracks = ball_tracker.interpolate_ball_positions(ball_tracks)
+
+    # Assign player teams
+    team_assigner = TeamAssigner()
+    player_teams = team_assigner.get_player_teams_across_frames(video_frames,
+                                                                player_tracks,
+                                                                read_from_stub=True,
+                                                                stub_path="stubs/player_assignment_stub.pkl")
+    print(player_teams)
 
     #Draw output
     # Initialize Drawers
