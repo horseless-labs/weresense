@@ -32,11 +32,10 @@ def main():
 
     # Assign player teams
     team_assigner = TeamAssigner()
-    player_teams = team_assigner.get_player_teams_across_frames(video_frames,
+    player_assignment = team_assigner.get_player_teams_across_frames(video_frames,
                                                                 player_tracks,
                                                                 read_from_stub=True,
                                                                 stub_path="stubs/player_assignment_stub.pkl")
-    print(player_teams)
 
     #Draw output
     # Initialize Drawers
@@ -44,7 +43,7 @@ def main():
     ball_tracks_drawer = BallTracksDrawer()
 
     # Draw Object tracks
-    output_video_frames = player_tracks_drawer.draw(video_frames, player_tracks)
+    output_video_frames = player_tracks_drawer.draw(video_frames, player_tracks, player_assignment)
     output_video_frames = ball_tracks_drawer.draw(output_video_frames, ball_tracks)
 
     # Save video
