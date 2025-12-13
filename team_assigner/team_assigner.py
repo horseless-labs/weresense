@@ -11,6 +11,8 @@ class TeamAssigner:
         self.team_1_class_name = team_1_class_name
         self.team_2_class_name = team_2_class_name
 
+        self.player_team_dict = {}
+
     def load_model(self):
         # Load model directly
         # self.processor = AutoProcessor.from_pretrained("patrickjohncyh/fashion-clip")
@@ -35,3 +37,17 @@ class TeamAssigner:
 
         class_name = classes[probs.argmax(dim=1)[0]]
         return class_name
+    
+    def get_player_team(self, frame, player_bbox, player_id):
+        if player_id in self.player_team_dict:
+            return self.player_team_dict[player_id]
+
+        player_color = self.get_player_color(frame, player_bbox)
+
+        team_id = 2
+        if player_color == self.team_1_class_name:
+            team_id = 1
+
+        self.player_team_dict[player_id] = team_id
+        
+        return team_id
