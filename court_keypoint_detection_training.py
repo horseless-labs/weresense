@@ -15,7 +15,7 @@ dataset = version.download("yolov8")
 
 model = YOLO('yolov8m-pose')
 model.train(
-    data="Basketball-Players-17/data.yaml",
+    data="reloc2-1/data.yaml",
     epochs=500,
     imgsz=640,
     batch=16,
