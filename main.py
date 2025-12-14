@@ -49,7 +49,7 @@ def main():
     ball_tracks_drawer = BallTracksDrawer()
 
     # Draw Object tracks
-    output_video_frames = player_tracks_drawer.draw(video_frames, player_tracks, player_assignment)
+    output_video_frames = player_tracks_drawer.draw(video_frames, player_tracks, player_assignment, ball_acquisition)
     output_video_frames = ball_tracks_drawer.draw(output_video_frames, ball_tracks)
 
     # Save video
