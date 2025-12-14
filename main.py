@@ -3,29 +3,37 @@ from trackers import PlayerTracker, BallTracker
 from drawers import (
     PlayerTracksDrawer,
     BallTracksDrawer,
-    TeamBallControlDrawer
+    TeamBallControlDrawer,
+    CourtKeypointDrawer 
 )
 
 from team_assigner import TeamAssigner
 from ball_acquisition import BallAcquisitionDetector
+from court_keypoint_detector import CourtKeypointDetector
 
 def main():
     # Read video
-    video_frames = read_video("input_videos/video_1.mp4")
+    video_frames = read_video("input_videos/video_3.mp4")
 
     # Initialize Tracker
     player_tracker = PlayerTracker("models/player_detector.pt")
     ball_tracker = BallTracker("models/ball_detector.pt")
+
+    # Initialize court keypoint detector
+    court_keypoint_detector = CourtKeypointDetector("models/court_keypoint_detector.pt")
 
     # Run Trackers
     player_tracks = player_tracker.get_object_tracks(video_frames,
                                                      read_from_stub=True,
                                                      stub_path="stubs/player_track_stubs.pkl")
     
-
     ball_tracks = ball_tracker.get_object_tracks(video_frames,
                                                  read_from_stub=True,
                                                  stub_path="stubs/ball_track_stubs.pkl")
+    
+    court_keypoints = court_keypoint_detector.get_court_keypoints(video_frames,
+                                                                  read_from_stub=True,
+                                                                  stub_path="stubs/court_keypoints_stubs.pkl")
 
     # Remvoe wrong ball detections
     ball_tracks = ball_tracker.remove_wrong_detections(ball_tracks)
@@ -42,13 +50,12 @@ def main():
     ball_acquisition_detector = BallAcquisitionDetector()
     ball_acquisition = ball_acquisition_detector.detect_ball_possession(player_tracks, ball_tracks)
 
-    print(ball_acquisition)
-
     #Draw output
     # Initialize Drawers
     player_tracks_drawer = PlayerTracksDrawer()
     ball_tracks_drawer = BallTracksDrawer()
     team_ball_control_drawer = TeamBallControlDrawer()
+    court_keypoint_drawer = CourtKeypointDrawer()
 
     # Draw Object tracks
     output_video_frames = player_tracks_drawer.draw(video_frames, player_tracks, player_assignment, ball_acquisition)
@@ -56,6 +63,10 @@ def main():
 
     # Draw team ball control
     output_video_frames = team_ball_control_drawer.draw(output_video_frames, player_assignment, ball_acquisition)
+
+    # Draw court keypoints
+    output_video_frames = court_keypoint_drawer.draw(output_video_frames,
+                                                     court_keypoints)
 
     # Save video
     save_video(output_video_frames, "output_videos/output_video.avi")
