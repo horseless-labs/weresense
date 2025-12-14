@@ -2,7 +2,8 @@ from utils import read_video, save_video
 from trackers import PlayerTracker, BallTracker
 from drawers import (
     PlayerTracksDrawer,
-    BallTracksDrawer
+    BallTracksDrawer,
+    TeamBallControlDrawer
 )
 
 from team_assigner import TeamAssigner
@@ -47,10 +48,14 @@ def main():
     # Initialize Drawers
     player_tracks_drawer = PlayerTracksDrawer()
     ball_tracks_drawer = BallTracksDrawer()
+    team_ball_control_drawer = TeamBallControlDrawer()
 
     # Draw Object tracks
     output_video_frames = player_tracks_drawer.draw(video_frames, player_tracks, player_assignment, ball_acquisition)
     output_video_frames = ball_tracks_drawer.draw(output_video_frames, ball_tracks)
+
+    # Draw team ball control
+    output_video_frames = team_ball_control_drawer.draw(output_video_frames, player_assignment, ball_acquisition)
 
     # Save video
     save_video(output_video_frames, "output_videos/output_video.avi")
