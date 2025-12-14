@@ -9,6 +9,7 @@
 *runs/
 *wandb
 Basketball-Players-17/Basketball-Players-17/
+reloc2-1
 *.pyc
 */__pycache__/*
 *.pkl
