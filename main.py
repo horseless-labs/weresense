@@ -20,8 +20,8 @@ def main():
     ball_tracker = BallTracker("models/ball_detector.pt")
 
     # Initialize court keypoint detector
-    # court_keypoint_detector = CourtKeypointDetector("models/court_keypoint_detector.pt")
-    court_keypoint_detector = CourtKeypointDetector("../weights/best.pt")
+    court_keypoint_detector = CourtKeypointDetector("models/court_keypoint_detector.pt")
+    # court_keypoint_detector = CourtKeypointDetector("../weights/best.pt")
 
     # Run Trackers
     player_tracks = player_tracker.get_object_tracks(video_frames,
@@ -33,7 +33,7 @@ def main():
                                                  stub_path="stubs/ball_track_stubs.pkl")
     
     court_keypoints = court_keypoint_detector.get_court_keypoints(video_frames,
-                                                                  read_from_stub=True,
+                                                                  read_from_stub=False,  # Force fresh detection with confidence
                                                                   stub_path="stubs/court_keypoints_stubs.pkl")
 
     # Remvoe wrong ball detections
@@ -56,7 +56,10 @@ def main():
     player_tracks_drawer = PlayerTracksDrawer()
     ball_tracks_drawer = BallTracksDrawer()
     team_ball_control_drawer = TeamBallControlDrawer()
-    court_keypoint_drawer = CourtKeypointDrawer()
+    
+    # CRITICAL: Set confidence threshold to filter low-confidence keypoints
+    # This removes keypoints that are placed at random/edge positions
+    court_keypoint_drawer = CourtKeypointDrawer(confidence_threshold=0.5)
 
     # Draw Object tracks
     output_video_frames = player_tracks_drawer.draw(video_frames, player_tracks, player_assignment, ball_acquisition)
@@ -65,12 +68,16 @@ def main():
     # Draw team ball control
     output_video_frames = team_ball_control_drawer.draw(output_video_frames, player_assignment, ball_acquisition)
 
-    # Draw court keypoints
+    # Draw court keypoints (now with confidence filtering)
     output_video_frames = court_keypoint_drawer.draw(output_video_frames,
                                                      court_keypoints)
+    
+    print("ORIG frame shape:", video_frames[0].shape[:2])
+    print("OUT  frame shape:", output_video_frames[0].shape[:2])
 
     # Save video
     save_video(output_video_frames, "output_videos/output_video.avi")
+    print("Video saved successfully!")
 
 if __name__ == '__main__':
     main()
