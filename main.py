@@ -20,8 +20,8 @@ def main():
     ball_tracker = BallTracker("models/ball_detector.pt")
 
     # Initialize court keypoint detector
-    court_keypoint_detector = CourtKeypointDetector("models/court_keypoint_detector.pt")
-    # court_keypoint_detector = CourtKeypointDetector("../weights/best.pt")
+    # court_keypoint_detector = CourtKeypointDetector("models/court_keypoint_detector.pt")
+    court_keypoint_detector = CourtKeypointDetector("../weights/best.pt")
 
     # Run Trackers
     player_tracks = player_tracker.get_object_tracks(video_frames,
@@ -32,9 +32,11 @@ def main():
                                                  read_from_stub=True,
                                                  stub_path="stubs/ball_track_stubs.pkl")
     
-    court_keypoints = court_keypoint_detector.get_court_keypoints(video_frames,
-                                                                  read_from_stub=False,  # Force fresh detection with confidence
-                                                                  stub_path="stubs/court_keypoints_stubs.pkl")
+    court_keypoints = court_keypoint_detector.get_court_keypoints(
+        video_frames,
+        read_from_stub=False,  # Force fresh detection
+        stub_path="stubs/court_keypoints_stubs.pkl"
+    )
 
     # Remvoe wrong ball detections
     ball_tracks = ball_tracker.remove_wrong_detections(ball_tracks)
@@ -57,8 +59,7 @@ def main():
     ball_tracks_drawer = BallTracksDrawer()
     team_ball_control_drawer = TeamBallControlDrawer()
     
-    # CRITICAL: Set confidence threshold to filter low-confidence keypoints
-    # This removes keypoints that are placed at random/edge positions
+    # Draw only high-confidence keypoints with their original indices
     court_keypoint_drawer = CourtKeypointDrawer(confidence_threshold=0.5)
 
     # Draw Object tracks
@@ -68,7 +69,7 @@ def main():
     # Draw team ball control
     output_video_frames = team_ball_control_drawer.draw(output_video_frames, player_assignment, ball_acquisition)
 
-    # Draw court keypoints (now with confidence filtering)
+    # Draw court keypoints
     output_video_frames = court_keypoint_drawer.draw(output_video_frames,
                                                      court_keypoints)
     

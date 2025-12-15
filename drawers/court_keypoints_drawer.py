@@ -13,20 +13,21 @@ class CourtKeypointDrawer:
         self.confidence_threshold = confidence_threshold
     
     def draw(self, frames, court_keypoints):
-        """Draw keypoints, filtering by confidence to avoid clustered/random positions"""
-        vertex_annotator = sv.VertexAnnotator(
-            color=sv.Color.from_hex(self.keypoint_color),
-            radius=8
-        )
-
-        vertex_label_annotator = sv.VertexLabelAnnotator(
-            color=sv.Color.from_hex(self.keypoint_color),
-            text_color=sv.Color.WHITE,
-            text_scale=0.5,
-            text_thickness=1
-        )
+        """
+        Draw keypoints, filtering by confidence and preserving original indices
         
+        CRITICAL: The model outputs 18 keypoints with specific meanings:
+        - Keypoint 0 = specific court landmark (e.g., top-left 3-point line corner)
+        - Keypoint 1 = another specific landmark
+        - etc.
+        
+        When camera pans, different keypoints become visible. We should:
+        1. Keep the ORIGINAL indices (0-17) for each keypoint
+        2. Only draw keypoints with high confidence
+        3. NOT renumber them sequentially
+        """
         output_frames = []
+        
         for index, frame in enumerate(frames):
             annotate_frame = frame.copy()
 
@@ -46,42 +47,49 @@ class CourtKeypointDrawer:
 
             kpts_xy = np.asarray(kpts_xy, dtype=np.float32)
             
-            # CRITICAL: Filter by confidence to remove low-confidence keypoints
-            # Low confidence keypoints are often placed at random/edge positions
-            if kpts_conf is not None:
-                kpts_conf = np.asarray(kpts_conf, dtype=np.float32)
+            if kpts_xy.shape[0] != 18:
+                raise ValueError(f"Expected 18 keypoints, got {kpts_xy.shape[0]} at frame {index}")
+            
+            # Draw each keypoint individually with original index
+            for kpt_idx in range(18):
+                x, y = kpts_xy[kpt_idx]
                 
-                # Create filter mask
-                conf_mask = kpts_conf > self.confidence_threshold
+                # Check confidence if available
+                if kpts_conf is not None:
+                    conf = kpts_conf[kpt_idx]
+                    if conf < self.confidence_threshold:
+                        continue  # Skip low-confidence keypoints
+                else:
+                    conf = 1.0  # No confidence data, assume visible
                 
-                # Filter keypoints
-                kpts_xy_filtered = kpts_xy[conf_mask]
-                kpts_conf_filtered = kpts_conf[conf_mask]
+                # Color based on confidence
+                if conf > 0.7:
+                    color = (0, 255, 0)  # Green - high confidence
+                elif conf > 0.5:
+                    color = (0, 255, 255)  # Yellow - medium confidence
+                else:
+                    color = (0, 165, 255)  # Orange - low confidence (shouldn't appear)
                 
-                # Skip frame if no high-confidence keypoints
-                if len(kpts_xy_filtered) == 0:
-                    output_frames.append(annotate_frame)
-                    continue
+                # Draw circle
+                cv2.circle(annotate_frame, (int(x), int(y)), 8, color, -1)
+                cv2.circle(annotate_frame, (int(x), int(y)), 8, (255, 255, 255), 2)
                 
-                # Reshape for Supervision: (N_keypoints, 2) -> (1, N_keypoints, 2)
-                kpts_xy_batched = kpts_xy_filtered[np.newaxis, :, :]
-                kpts_conf_batched = kpts_conf_filtered[np.newaxis, :]
+                # Draw label with ORIGINAL index (not renumbered)
+                label = f"{kpt_idx}"
+                text_size = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 2)[0]
+                text_x = int(x - text_size[0] / 2)
+                text_y = int(y - 10)
                 
-                # Create KeyPoints with confidence
-                sv_kpts = sv.KeyPoints(xy=kpts_xy_batched, confidence=kpts_conf_batched)
-            else:
-                # No confidence data - use all keypoints (old behavior)
-                if kpts_xy.shape == (18, 2):
-                    kpts_xy = kpts_xy[None, :, :]
-                elif kpts_xy.shape != (1, 18, 2):
-                    raise ValueError(f"Unexpected keypoint shape at frame {index}: {kpts_xy.shape}")
+                # Black background for label
+                cv2.rectangle(annotate_frame, 
+                            (text_x - 2, text_y - text_size[1] - 2),
+                            (text_x + text_size[0] + 2, text_y + 2),
+                            (0, 0, 0), -1)
                 
-                sv_kpts = sv.KeyPoints(xy=kpts_xy)
-
-            # Draw annotations
-            annotate_frame = vertex_annotator.annotate(scene=annotate_frame, key_points=sv_kpts)
-            annotate_frame = vertex_label_annotator.annotate(scene=annotate_frame, key_points=sv_kpts)
-
+                # White text
+                cv2.putText(annotate_frame, label, (text_x, text_y),
+                           cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 2)
+            
             output_frames.append(annotate_frame)
         
         return output_frames

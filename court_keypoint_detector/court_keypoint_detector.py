@@ -3,11 +3,20 @@ import sys
 sys.path.append("../")
 from utils import read_stub, save_stub
 
+
 class CourtKeypointDetector:
     def __init__(self, model_path):
         self.model = YOLO(model_path)
 
     def get_court_keypoints(self, frames, read_from_stub=False, stub_path=None):
+        """
+        Get court keypoints from frames
+        
+        The model outputs 18 keypoints with FIXED meanings:
+        - Each index (0-17) corresponds to a specific court landmark
+        - Some may have low confidence (occluded/out of frame)
+        - Indices are consistent across frames - keypoint 0 is always the same landmark
+        """
         court_keypoints = read_stub(read_from_stub, stub_path)
         if court_keypoints is not None and len(court_keypoints) == len(frames):
             return court_keypoints
@@ -25,7 +34,7 @@ class CourtKeypointDetector:
                 # Get pixel coords in ORIGINAL frame space
                 kpts_xy = res.keypoints.xy[0].cpu().numpy()  # (18,2)
                 
-                # CRITICAL: Also get keypoint confidence scores
+                # Get keypoint confidence scores
                 # These tell us which keypoints are actually visible/reliable
                 kpts_conf = res.keypoints.conf[0].cpu().numpy() if hasattr(res.keypoints, 'conf') and res.keypoints.conf is not None else None
                 
