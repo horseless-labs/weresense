@@ -19,32 +19,23 @@ def main() -> None:
     dataset = version.download("yolov8")
 
     # Start from your existing checkpoint instead of base pretrained weights
-    model = YOLO("models/court_keypoint_detector.pt")
+    model = YOLO("models/best.pt")
 
+    # model = YOLO('yolov8s-pose')
     # Train with augmentations disabled (diagnostic + likely fix for keypoint identity/symmetry issues)
     model.train(
         data="reloc2-1/data.yaml",
-        epochs=50,
+        epochs=500,
         imgsz=640,
         batch=16,
         plots=True,
 
         # --- Recommended overrides (explicitly disable augmentations) ---
-        fliplr=0.0,
-        flipud=0.0,
-        mosaic=0.0,
-        mixup=0.0,
-        copy_paste=0.0,
-
-        degrees=0.0,
-        translate=0.0,
-        scale=0.0,
-        shear=0.0,
-        perspective=0.0,
-
-        hsv_h=0.0,
-        hsv_s=0.0,
-        hsv_v=0.0,
+        # fliplr=0.0,
+        # flipud=0.0,
+        # mosaic=0.0,
+        # mixup=0.0,
+        # copy_paste=0.0,
     )
 
 

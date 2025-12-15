@@ -20,7 +20,8 @@ def main():
     ball_tracker = BallTracker("models/ball_detector.pt")
 
     # Initialize court keypoint detector
-    court_keypoint_detector = CourtKeypointDetector("models/court_keypoint_detector.pt")
+    # court_keypoint_detector = CourtKeypointDetector("models/court_keypoint_detector.pt")
+    court_keypoint_detector = CourtKeypointDetector("../weights/best.pt")
 
     # Run Trackers
     player_tracks = player_tracker.get_object_tracks(video_frames,
