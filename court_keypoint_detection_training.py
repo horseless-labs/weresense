@@ -21,11 +21,11 @@ def main() -> None:
     # Start from your existing checkpoint instead of base pretrained weights
     # model = YOLO("models/best.pt")
 
-    model = YOLO('yolov8s-pose')
+    model = YOLO('yolov8m-pose')
     # Train with augmentations disabled (diagnostic + likely fix for keypoint identity/symmetry issues)
     model.train(
         data="reloc2-1/data.yaml",
-        epochs=150,          # Reduced from 500
+        epochs=300,          # Reduced from 500
         batch=8,
         imgsz=640,
 
