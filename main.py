@@ -36,7 +36,7 @@ def main():
     
     court_keypoints = court_keypoint_detector.get_court_keypoints(
         video_frames,
-        read_from_stub=False,  # Force fresh detection
+        read_from_stub=True,  # False forces fresh detection
         stub_path="stubs/court_keypoints_stubs.pkl"
     )
 
@@ -85,7 +85,8 @@ def main():
     output_video_frames = tactical_view_drawer.draw(output_video_frames,
                                                     tactical_view_converter.court_image_path,
                                                     tactical_view_converter.width,
-                                                    tactical_view_converter.height)
+                                                    tactical_view_converter.height,
+                                                    tactical_view_converter.keypoints)
     
     print("ORIG frame shape:", video_frames[0].shape[:2])
     print("OUT  frame shape:", output_video_frames[0].shape[:2])
