@@ -4,12 +4,14 @@ from drawers import (
     PlayerTracksDrawer,
     BallTracksDrawer,
     TeamBallControlDrawer,
-    CourtKeypointDrawer 
+    CourtKeypointDrawer,
+    TacticalViewDrawer
 )
 
 from team_assigner import TeamAssigner
 from ball_acquisition import BallAcquisitionDetector
 from court_keypoint_detector import CourtKeypointDetector
+from tactical_view_converter import TacticalViewConverter
 
 def main():
     # Read video
@@ -53,11 +55,17 @@ def main():
     ball_acquisition_detector = BallAcquisitionDetector()
     ball_acquisition = ball_acquisition_detector.detect_ball_possession(player_tracks, ball_tracks)
 
+    # TODO: add code for passes and interceptions
+
+    # Tactical view converter
+    tactical_view_converter = TacticalViewConverter(court_image_path="images/basketball_court.png")
+
     #Draw output
     # Initialize Drawers
     player_tracks_drawer = PlayerTracksDrawer()
     ball_tracks_drawer = BallTracksDrawer()
     team_ball_control_drawer = TeamBallControlDrawer()
+    tactical_view_drawer = TacticalViewDrawer()
     
     # Draw only high-confidence keypoints with their original indices
     court_keypoint_drawer = CourtKeypointDrawer(confidence_threshold=0.5)
@@ -72,6 +80,12 @@ def main():
     # Draw court keypoints
     output_video_frames = court_keypoint_drawer.draw(output_video_frames,
                                                      court_keypoints)
+    
+    # Tactical view
+    output_video_frames = tactical_view_drawer.draw(output_video_frames,
+                                                    tactical_view_converter.court_image_path,
+                                                    tactical_view_converter.width,
+                                                    tactical_view_converter.height)
     
     print("ORIG frame shape:", video_frames[0].shape[:2])
     print("OUT  frame shape:", output_video_frames[0].shape[:2])
