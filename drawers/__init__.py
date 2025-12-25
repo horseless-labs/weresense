@@ -3,3 +3,4 @@ from .ball_tracks_drawer import BallTracksDrawer
 from .team_ball_control_drawer import TeamBallControlDrawer
 from .court_keypoints_drawer import CourtKeypointDrawer
 from .tactical_view_drawer import TacticalViewDrawer
+from .speed_and_distance_drawer import SpeedAndDistanceDrawer

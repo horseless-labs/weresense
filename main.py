@@ -5,7 +5,8 @@ from drawers import (
     BallTracksDrawer,
     TeamBallControlDrawer,
     CourtKeypointDrawer,
-    TacticalViewDrawer
+    TacticalViewDrawer,
+    SpeedAndDistanceDrawer
 )
 
 from team_assigner import TeamAssigner
@@ -69,8 +70,8 @@ def main():
                                                            tactical_view_converter.height,
                                                            tactical_view_converter.actual_width_in_meters,
                                                            tactical_view_converter.actual_height_in_meters)
-    player_distance_per_frame = speed_distance_calculator.calculate_distance(tactical_player_positions)
-    player_speed_per_frame = speed_distance_calculator.calculate_speed(player_distance_per_frame)
+    player_distances_per_frame = speed_distance_calculator.calculate_distance(tactical_player_positions)
+    player_speeds_per_frame = speed_distance_calculator.calculate_speed(player_distances_per_frame)
 
     #Draw output
     # Initialize Drawers
@@ -78,6 +79,7 @@ def main():
     ball_tracks_drawer = BallTracksDrawer()
     team_ball_control_drawer = TeamBallControlDrawer()
     tactical_view_drawer = TacticalViewDrawer()
+    speed_and_distance_drawer = SpeedAndDistanceDrawer()
     
     # Draw only high-confidence keypoints with their original indices
     court_keypoint_drawer = CourtKeypointDrawer(confidence_threshold=0.5)
@@ -102,6 +104,12 @@ def main():
                                                     tactical_player_positions,
                                                     player_assignment,
                                                     ball_acquisition)
+    
+    # Speed and distance drawer
+    output_video_frames = speed_and_distance_drawer.draw(output_video_frames,
+                                                         player_tracks,
+                                                         player_distances_per_frame,
+                                                         player_speeds_per_frame)
     
     print("ORIG frame shape:", video_frames[0].shape[:2])
     print("OUT  frame shape:", output_video_frames[0].shape[:2])
