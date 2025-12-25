@@ -12,10 +12,11 @@ from team_assigner import TeamAssigner
 from ball_acquisition import BallAcquisitionDetector
 from court_keypoint_detector import CourtKeypointDetector
 from tactical_view_converter import TacticalViewConverter
+from speed_and_distance_calculator import SpeedAndDistanceCalculator
 
 def main():
     # Read video
-    video_frames = read_video("input_videos/video_3.mp4")
+    video_frames = read_video("input_videos/video_1.mp4")
 
     # Initialize Tracker
     player_tracker = PlayerTracker("models/player_detector.pt")
@@ -62,6 +63,14 @@ def main():
     # TODO: fix this validator; using it makes our base code perform worse.
     court_keypoints = tactical_view_converter.validate_keypoints(court_keypoints)
     tactical_player_positions = tactical_view_converter.transform_players_to_tactical_view(court_keypoints, player_tracks)
+
+    # Speed and distance calculator
+    speed_distance_calculator = SpeedAndDistanceCalculator(tactical_view_converter.width,
+                                                           tactical_view_converter.height,
+                                                           tactical_view_converter.actual_width_in_meters,
+                                                           tactical_view_converter.actual_height_in_meters)
+    player_distance_per_frame = speed_distance_calculator.calculate_distance(tactical_player_positions)
+    player_speed_per_frame = speed_distance_calculator.calculate_speed(player_distance_per_frame)
 
     #Draw output
     # Initialize Drawers
