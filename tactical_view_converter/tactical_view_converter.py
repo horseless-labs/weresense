@@ -1,7 +1,10 @@
 from copy import deepcopy
 import sys
 sys.path.append("../")
-from utils import measure_distance
+from utils import measure_distance, get_foot_position
+import numpy as np
+import cv2
+from .homography import Homography
 
 class TacticalViewConverter:
     def __init__(self, court_image_path):
@@ -106,3 +109,80 @@ class TacticalViewConverter:
                         invalid_keypoints.append(i)
                 
         return keypoints_list
+    
+    def transform_players_to_tactical_view(self, keypoints_list, player_tracks):
+        tactical_player_positions = []
+        for frame_idx, (frame_keypoints, frame_tracks) in enumerate(zip(keypoints_list, player_tracks)):
+            # Initialize empty dictionary for this frame
+            tactical_positions = {}
+
+            # Handle different keypoint formats
+            if frame_keypoints is None:
+                tactical_player_positions.append(tactical_positions)
+                continue
+                
+            # Extract xy coordinates based on type
+            if hasattr(frame_keypoints, 'xy'):
+                # Object with .xy attribute
+                detected_keypoints = frame_keypoints.xy.tolist()
+            elif isinstance(frame_keypoints, dict) and 'xy' in frame_keypoints:
+                # Dictionary with 'xy' key
+                detected_keypoints = frame_keypoints['xy'].tolist()
+            else:
+                # Unknown format, skip
+                tactical_player_positions.append(tactical_positions)
+                continue
+
+            # Skip frames with insufficient keypoints
+            if detected_keypoints is None or len(detected_keypoints) == 0:
+                tactical_player_positions.append(tactical_positions)
+                continue
+            
+            # Filter out undetected keypoints (those with coordinates (0,0) or at image boundaries)
+            # Also ensure keypoints are numeric
+            valid_indices = []
+            for i, kp in enumerate(detected_keypoints):
+                try:
+                    # Ensure kp is a list/array of numbers
+                    x, y = float(kp[0]), float(kp[1])
+                    # Filter out (0,0), boundary points (0, 1280), and invalid coordinates
+                    if x > 0 and y > 0 and x < 1280 and y < 720:  # Adjust boundaries as needed
+                        valid_indices.append(i)
+                except (TypeError, ValueError, IndexError):
+                    # Skip invalid keypoints
+                    continue
+            
+            # Need at least 4 points for a reliable homography
+            if len(valid_indices) < 4:
+                tactical_player_positions.append(tactical_positions)
+                continue
+            
+            # Create source and target point arrays for homography
+            source_points = np.array([detected_keypoints[i] for i in valid_indices], dtype=np.float32)
+            target_points = np.array([self.keypoints[i] for i in valid_indices], dtype=np.float32)
+            
+            try:
+                # Create homography transformer
+                homography = Homography(source_points, target_points)
+                
+                # Transform each player's position
+                for player_id, player_data in frame_tracks.items():
+                    bbox = player_data["bbox"]
+                    # Use bottom center of bounding box as player position
+                    player_position = np.array([get_foot_position(bbox)])
+                    # Transform to tactical view coordinates
+                    tactical_position = homography.transform_points(player_position)
+
+                    # If tactical position is not in the tactical view, skip
+                    if tactical_position[0][0] < 0 or tactical_position[0][0] > self.width or tactical_position[0][1] < 0 or tactical_position[0][1] > self.height:
+                        continue
+
+                    tactical_positions[player_id] = tactical_position[0].tolist()
+                    
+            except (ValueError, cv2.error) as e:
+                # If homography fails, continue with empty dictionary
+                pass
+            
+            tactical_player_positions.append(tactical_positions)
+        
+        return tactical_player_positions

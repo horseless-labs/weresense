@@ -59,7 +59,9 @@ def main():
 
     # Tactical view converter
     tactical_view_converter = TacticalViewConverter(court_image_path="images/basketball_court.png")
+    # TODO: fix this validator; using it makes our base code perform worse.
     court_keypoints = tactical_view_converter.validate_keypoints(court_keypoints)
+    tactical_player_positions = tactical_view_converter.transform_players_to_tactical_view(court_keypoints, player_tracks)
 
     #Draw output
     # Initialize Drawers
@@ -87,7 +89,10 @@ def main():
                                                     tactical_view_converter.court_image_path,
                                                     tactical_view_converter.width,
                                                     tactical_view_converter.height,
-                                                    tactical_view_converter.keypoints)
+                                                    tactical_view_converter.keypoints,
+                                                    tactical_player_positions,
+                                                    player_assignment,
+                                                    ball_acquisition)
     
     print("ORIG frame shape:", video_frames[0].shape[:2])
     print("OUT  frame shape:", output_video_frames[0].shape[:2])
