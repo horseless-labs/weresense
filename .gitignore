@@ -13,3 +13,5 @@ reloc2-1
 *.pyc
 */__pycache__/*
 *.pkl
+
+!output_videos/linkedin_working_fine.png
